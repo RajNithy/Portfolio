@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard - MG Stream Buddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:dark;--bg:#04060c;--panel:#0b1324;--panel2:#0f1930;--line:#18233d;--line2:#243557;--text:#f3f7ff;--mute:#8896b6;--blue:#3b82f6;--blue2:#7cb2ff;--ok:#34d399;--bad:#f87171}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--text);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;min-height:100vh;
+    background-image:radial-gradient(800px 400px at 85% -10%,rgba(59,130,246,.16),transparent 60%)}
+  .wrap{max-width:900px;margin:0 auto;padding:0 18px 60px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+  .brand span{font-weight:500;color:var(--blue2)}
+  .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#4f94ff,#1d4ed8);display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(59,130,246,.8)}
+  .who{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:13px}
+  .who img{width:28px;height:28px;border-radius:50%}
+  a{color:var(--blue2);text-decoration:none}a:hover{text-decoration:underline}
+  .tabs{display:flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+  .tab{flex:1;white-space:nowrap;background:transparent;color:var(--mute);border:0;border-radius:9px;padding:9px 14px;font:600 14px Inter,sans-serif;cursor:pointer;transition:.15s}
+  .tab:hover{color:var(--text)}
+  .tab.on{background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;box-shadow:0 6px 18px -8px rgba(59,130,246,.9)}
+  .pane[hidden]{display:none}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:14px}
+  .card h2{font-size:11px;letter-spacing:.14em;color:var(--blue2);font-weight:700;text-transform:uppercase;margin-bottom:12px}
+  .hint{color:var(--mute);font-size:13px;margin-top:8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input[type=text],input:not([type]),select,textarea{background:#060b17;color:var(--text);border:1px solid var(--line2);border-radius:9px;font:inherit;padding:9px 12px;min-width:0}
+  input[type=text],input:not([type]){flex:1;min-width:160px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+  textarea{width:100%;min-height:64px;resize:vertical}
+  input[type=range]{accent-color:var(--blue);flex:1;min-width:140px}
+  input[type=checkbox]{accent-color:var(--blue);width:18px;height:18px}
+  button{padding:9px 16px;border:0;border-radius:9px;font:600 14px Inter,sans-serif;cursor:pointer;background:linear-gradient(180deg,#4f94ff,#2563eb);color:#fff;transition:.15s}
+  button:hover{filter:brightness(1.1)}
+  button.sec{background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--text)}
+  button.sec:hover{border-color:var(--blue)}
+  button.danger{background:transparent;border:1px solid #5b2330;color:var(--bad)}
+  .status{display:flex;gap:12px;align-items:flex-start}
+  .dot{width:10px;height:10px;border-radius:50%;background:#3a4663;flex:none;margin-top:6px}
+  .dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  #status{white-space:pre-line;color:var(--text)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .tile{position:relative;text-align:left;padding:0;border-radius:14px;border:1px solid var(--line2);background:var(--panel);overflow:hidden;cursor:pointer;color:var(--text)}
+  .tile .sw{height:64px;display:flex;align-items:flex-end;padding:8px 12px;font-size:26px}
+  .tile .tx{padding:10px 12px 12px}.tile b{display:block;font-size:15px}.tile small{color:var(--mute);font-size:12px;font-weight:400}
+  .tile.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(59,130,246,.45)}
+  .tile.on::after{content:"Active";position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;background:var(--blue);color:#fff;padding:2px 9px;border-radius:99px}
+  label.f{display:flex;gap:12px;align-items:center;margin:12px 0;flex-wrap:wrap}
+  label.f>span{min-width:140px;color:var(--mute);font-size:14px}
+  .line{margin-top:16px}.line .h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-weight:600}
+  .line .h button{padding:4px 10px;font-size:12px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 16px}
+  .grid2 label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:12px;font-weight:500}
+  .grid2 input{width:100%}
+  .sub{font-size:13px;font-weight:600;color:var(--text);margin:20px 0 10px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .col{border:1px solid var(--line2);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:#070d1b}
+  .col b{font-size:14px}.col small{color:var(--mute);font-size:12px;margin-top:-6px}
+  .col .pick{display:flex;align-items:center;gap:10px}
+  .col input[type=color]{width:52px;height:40px;padding:2px;border:1px solid var(--line2);border-radius:9px;background:#060b17;cursor:pointer;min-width:0;flex:none}
+  .col code{color:var(--mute);font-size:12px}.col .rs{margin-left:auto;font-size:12px;color:var(--mute);cursor:pointer;text-decoration:underline}
+  .prev{margin-top:16px;display:flex;border-radius:10px;overflow:hidden;height:44px;border-top:3px solid var(--p);background:var(--bg1)}
+  .prev .g{display:flex;align-items:center;padding:0 16px;font-weight:800;font-size:13px;letter-spacing:.1em;color:#fff;background:linear-gradient(160deg,var(--p),var(--s))}
+  .prev .n{flex:1;display:flex;align-items:center;padding:0 16px;font-weight:700;font-size:13px;letter-spacing:.06em}
+  .prev .a{display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:12px;color:var(--a);border-right:5px solid var(--a);background:var(--bg1)}
+  .imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .img{border:1px solid var(--line2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#070d1b}
+  .img b{font-size:13px}
+  .img .pv{height:64px;border-radius:8px;background:repeating-conic-gradient(#1a2440 0 25%,#0c1426 0 50%) 0 0/14px 14px;display:grid;place-items:center;overflow:hidden;color:var(--mute);font-size:12px}
+  .img .pv img{max-width:100%;max-height:100%;object-fit:contain}
+  .img button{padding:5px 11px;font-size:12px}
+  .banner{background:rgba(59,130,246,.12);border:1px solid var(--blue);padding:9px 14px;border-radius:10px;margin-top:14px;font-size:13px}
+  .msg{color:var(--ok);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="mark"><svg width="17" height="17" viewBox="0 0 18 18"><rect x="2" y="7" width="3" height="9" rx="1.5" fill="#fff"/><rect x="7.5" y="2" width="3" height="14" rx="1.5" fill="#fff"/><rect x="13" y="5" width="3" height="11" rx="1.5" fill="#fff"/></svg></span>MG <span>Stream Buddy</span></div>
+    <div class="who"><img id="pic" alt="" hidden><span id="who"></span><a href="/api/logout">Log out</a></div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-p="home">Home</button><button class="tab" data-p="games">Games</button><button class="tab" data-p="members">Members</button><button class="tab" data-p="voice">Voice</button><button class="tab" data-p="text">Text</button><button class="tab" data-p="look">Style</button>
+  </div>
+  <div id="mock" class="banner" hidden>Test mode: Google is not connected.</div>
+
+  <!-- HOME -->
+  <div class="pane" id="p-home">
+    <div class="card">
+      <h2>Status</h2>
+      <div class="status"><span class="dot" id="dot"></span><span id="status">Loading...</span></div>
+    </div>
+    <div class="card">
+      <h2>Overlay link</h2>
+      <div class="row"><input id="url" readonly><button id="copy">Copy</button><button class="sec" id="regen">New link</button></div>
+      <p class="hint">OBS: add a Browser Source, paste the link, set 1920 x 1080 and tick "Control audio via OBS". Keep the link private.</p>
+    </div>
+    <div class="card">
+      <h2>Send a test</h2>
+      <div class="row"><input id="tName" value="SniperOP" placeholder="Name"><input id="tAmt" value="₹100" placeholder="Amount"></div>
+      <div class="chips">
+        <button class="sec" data-t="superchat">Super Chat</button><button class="sec" data-t="sub">Subscriber</button><button class="sec" data-t="member">Member</button>
+        <button class="sec" data-t="kill">Kill</button><button class="sec" data-t="dinner">Win</button><button class="sec" data-t="zone">Event</button><button class="sec" data-t="goal">Goal</button>
+      </div>
+      <p class="hint" id="testInfo">The overlay must be open in OBS or a browser tab.</p>
+    </div>
+    <p class="hint" style="margin-top:22px"><a href="#" id="del" style="color:var(--bad)">Delete my data and revoke access</a></p>
+  </div>
+
+  <!-- GAMES -->
+  <div class="pane" id="p-games" hidden>
+    <div class="card">
+      <h2>Choose a game style</h2>
+      <div class="games" id="themes"></div>
+      <p class="hint">The overlay switches by itself. No change needed in OBS. Chat commands (moderators): !kill name, !dinner, !zone.</p>
+    </div>
+  </div>
+
+  <!-- MEMBERS -->
+  <div class="pane" id="p-members" hidden>
+    <div class="card">
+      <h2>Members bar</h2>
+      <div class="row" style="margin-bottom:12px"><input id="mNew" placeholder="Add a name, press Enter"><button id="mAdd">Add</button><button class="sec" id="mBulk">Paste many</button></div>
+      <textarea id="mMany" placeholder="One name per line" hidden style="min-height:130px;margin-bottom:12px"></textarea>
+      <div id="mRows"></div>
+      <div class="row" style="margin-top:12px"><button id="mSave">Save</button><span class="msg" id="mSaved"></span></div>
+      <p class="hint" id="mInfo"></p>
+      <p class="hint">Channel members load automatically once the overlay is open. If YouTube does not share them, add the old names here. New members are added automatically.</p>
+    </div>
+  </div>
+
+  <!-- VOICE -->
+  <div class="pane" id="p-voice" hidden>
+    <div class="card">
+      <h2>Voice</h2>
+      <label class="f"><span>Announcements</span><input type="checkbox" id="vOn"></label>
+      <label class="f"><span>Engine</span><select id="vEng"><option value="auto">Auto</option><option value="online">Online Tamil</option><option value="browser">Browser voice</option></select></label>
+      <label class="f"><span>Speed <b id="vRateV"></b></span><input type="range" id="vRate" min="0.6" max="1.5" step="0.05"></label>
+      <label class="f"><span>Volume <b id="vVolV"></b></span><input type="range" id="vVol" min="0" max="1" step="0.05"></label>
+      <label class="f"><span>Read Super Chat message</span><input type="checkbox" id="vCom"></label>
+      <div class="row"><button class="sec" id="vTest">Test voice</button><span class="hint" id="vTestInfo" style="margin:0"></span></div>
+    </div>
+    <div class="card">
+      <h2>What it says</h2>
+      <p class="hint" style="margin:0 0 4px">Placeholders: {name} {amount} {count} {message} {said}. Leave empty for the default.</p>
+      <div id="vLines"></div>
+      <div class="row" style="margin-top:16px"><button id="vSave">Save</button><span class="msg" id="vSaved"></span></div>
+    </div>
+  </div>
+
+  <!-- TEXT -->
+  <div class="pane" id="p-text" hidden>
+    <div class="card">
+      <h2>Alert titles</h2><div class="grid2" id="tAlerts"></div>
+      <div class="sub">Full screen</div><div class="grid2" id="tBig"></div>
+      <div class="sub">Members bar and badges</div><div class="grid2" id="tMisc"></div>
+      <p class="hint">Empty boxes keep the default shown in grey.</p>
+      <div class="row" style="margin-top:14px"><button id="tSave">Save</button><button class="sec" data-t="superchat">Test</button><span class="msg" id="tSaved"></span></div>
+    </div>
+  </div>
+
+  <!-- STYLE -->
+  <div class="pane" id="p-look" hidden>
+    <div class="card">
+      <h2>Colours</h2>
+      <div class="cols" id="cBox"></div>
+      <div class="prev" id="prev"><div class="g">MEMBERS 3/5</div><div class="n">NAME ONE &nbsp;•&nbsp; NAME TWO</div><div class="a">SUPER CHAT</div></div>
+      <div class="row" style="margin-top:14px"><button id="cSave">Save</button><button class="sec" data-t="superchat">Test</button><span class="msg" id="cSaved"></span></div>
+    </div>
+    <div class="card">
+      <h2>Images</h2>
+      <div class="imgs" id="iBox"></div>
+      <p class="hint">Saved as soon as you upload. Square PNGs with a clear background work best for icons.</p>
+    </div>
+  </div>
+</div>
+
+<script src="/themes.js"></script>
+<script src="/voice.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let info,GAME='bgmi';
+async function api(p,body){const r=await fetch(p,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===401){location='/';throw 0}return r.json();}
+function setStatus(t){$('status').textContent=t;$('dot').classList.toggle('on',/Live detected/.test(t));}
+const T=g=>THEMES[g]||THEMES.bgmi;
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!=='p-'+b.dataset.p);
+  if(b.dataset.p==='members')loadMembers();
+  try{localStorage.setItem('tab',b.dataset.p)}catch(e){}
+});
+try{const t=localStorage.getItem('tab'),tb=t&&document.querySelector('.tab[data-p='+t+']');if(tb)tb.click();}catch(e){}
+
+/* ---------- start ---------- */
+(async()=>{
+  info=await api('/api/me');GAME=THEMES[info.theme]?info.theme:'bgmi';
+  $('who').textContent=info.name;if(info.picture){$('pic').src=info.picture;$('pic').hidden=false;}
+  $('url').value=info.overlayUrl;$('mock').hidden=!info.mock;setStatus(info.status);
+  renderThemes();
+  await Promise.all([loadVoice(),loadDisplay()]);refreshGame();
+  setInterval(async()=>{try{const m=await api('/api/me');setStatus(m.status);}catch(e){}},6000);
+})();
+function refreshGame(){renderLines();renderText();renderColours();}
+
+/* ---------- home ---------- */
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value);$('copy').textContent='Copied';}catch(e){$('url').select();}setTimeout(()=>$('copy').textContent='Copy',1500);};
+$('regen').onclick=async()=>{if(!confirm('The old link will stop working. Continue?'))return;const j=await api('/api/regen',{});$('url').value=j.overlayUrl;info.overlayUrl=j.overlayUrl;};
+async function sendTest(type,el){
+  const j=await api('/api/test',{type,name:$('tName').value,amount:$('tAmt').value});
+  const m=j.overlays?'Sent. It shows within about 8 seconds.':'Sent, but no overlay is open. Open your overlay link first.';
+  (el||$('testInfo')).textContent=m;if(el!==$('testInfo'))$('testInfo').textContent=m;
+}
+document.querySelectorAll('#p-home [data-t]').forEach(b=>b.onclick=()=>sendTest(b.dataset.t));
+document.querySelectorAll('#p-text [data-t]').forEach(b=>b.onclick=()=>sendTest(b.dataset.t,$('tSaved')));
+document.querySelectorAll('#p-look [data-t]').forEach(b=>b.onclick=()=>sendTest(b.dataset.t,$('cSaved')));
+$('del').onclick=async e=>{e.preventDefault();if(!confirm('Delete your data and revoke YouTube access?'))return;await api('/api/delete',{});location='/';};
+
+/* ---------- games ---------- */
+function renderThemes(){
+  const box=$('themes');box.innerHTML='';
+  for(const [id,t] of Object.entries(THEMES)){
+    const b=document.createElement('button');b.className='tile'+(id===GAME?' on':'');
+    b.innerHTML='<div class="sw" style="background:linear-gradient(135deg,'+t.swatch[0]+','+t.swatch[1]+')">'+t.emoji+'</div><div class="tx"><b>'+t.name+'</b><small>'+t.desc+'</small></div>';
+    b.onclick=async()=>{await api('/api/theme',{theme:id});GAME=id;info.theme=id;renderThemes();refreshGame();};
+    box.append(b);
+  }
+}
+
+/* ---------- voice ---------- */
+let V={enabled:true,engine:'auto',rate:1,volume:.9,readComment:true,lines:{}};
+async function loadVoice(){
+  try{const j=await api('/api/voice');V=Object.assign(V,j);V.lines=V.lines||{};}catch(e){}
+  $('vOn').checked=V.enabled!==false;$('vEng').value=V.engine||'auto';$('vRate').value=V.rate||1;$('vVol').value=V.volume??.9;$('vCom').checked=V.readComment!==false;pullVoice();
+}
+function renderLines(){
+  const g=GAME,box=$('vLines');box.innerHTML='';
+  for(const [type,label] of LINE_TYPES){
+    const def=defaultLine(g,type);if(!def&&def!=='')continue;
+    const cur=(V.lines[g]&&V.lines[g][type])||def;
+    const w=document.createElement('div');w.className='line';
+    w.innerHTML='<div class="h"><span>'+label+'</span><span class="row"><button class="sec" data-a="p">Preview</button><button class="sec" data-a="r">Reset</button></span></div><textarea maxlength="300"></textarea>';
+    const ta=w.querySelector('textarea');ta.value=cur;
+    ta.oninput=()=>{(V.lines[g]=V.lines[g]||{})[type]=ta.value;};
+    w.querySelector('[data-a=r]').onclick=()=>{ta.value=def;ta.oninput();};
+    w.querySelector('[data-a=p]').onclick=()=>speakTest(Voice.fill(ta.value||def,{name:$('tName').value||'SniperOP',amount:$('tAmt').value||'₹100',count:5,message:'Super stream anna'},$('vCom').checked));
+    box.append(w);
+  }
+}
+function pullVoice(){Voice.engine=$('vEng').value;Voice.rate=+$('vRate').value;Voice.vol=+$('vVol').value;$('vRateV').textContent=Voice.rate+'x';$('vVolV').textContent=Math.round(Voice.vol*100)+'%';}
+['vEng','vRate','vVol'].forEach(i=>$(i).oninput=pullVoice);
+async function speakTest(text){
+  pullVoice();Voice.unlock();$('vTestInfo').textContent='Speaking...';
+  const r=await Voice.speak(text);
+  $('vTestInfo').textContent=r.ok?'Played ('+r.how+').':'Problem: '+r.error;
+}
+$('vTest').onclick=()=>speakTest('வணக்கம்! இது ஒரு சோதனை குரல்.');
+$('vSave').onclick=async()=>{
+  for(const th of Object.keys(V.lines)){for(const [type] of LINE_TYPES){const v=V.lines[th]&&V.lines[th][type];if(v!==undefined&&(!v.trim()||v===defaultLine(th,type)))delete V.lines[th][type];}if(!Object.keys(V.lines[th]).length)delete V.lines[th];}
+  const body={enabled:$('vOn').checked,engine:$('vEng').value,rate:+$('vRate').value,volume:+$('vVol').value,readComment:$('vCom').checked,lines:V.lines};
+  try{const j=await api('/api/voice',body);$('vSaved').textContent=j&&j.error?'Error: '+j.error:'Saved. Live in about 10 seconds.';}catch(e){$('vSaved').textContent='Save failed';}
+  renderLines();
+};
+
+/* ---------- members ---------- */
+let MR=[];
+function drawMembers(){
+  const box=$('mRows');box.innerHTML='';
+  MR.forEach((r,i)=>{
+    const w=document.createElement('div');w.className='row';w.style.marginBottom='6px';
+    const n=document.createElement('input');n.value=r.name;n.maxLength=60;n.oninput=()=>{r.name=n.value;};
+    const x=document.createElement('button');x.className='sec';x.textContent='✕';x.title='Remove';x.onclick=()=>{MR.splice(i,1);drawMembers();};
+    w.append(n,x);box.append(w);
+  });
+  $('mInfo').textContent=MR.length?MR.length+' names. Press Save to apply.':'No names yet.';
+}
+async function loadMembers(){try{const j=await api('/api/members');MR=(j.rows||[]).map(r=>({orig:r.orig,name:r.name}));drawMembers();}catch(e){}}
+function addNames(list){for(const t of list){const n=t.replace(/\s+/g,' ').trim();if(n&&!MR.some(r=>r.name===n))MR.unshift({orig:null,name:n});}drawMembers();}
+$('mAdd').onclick=()=>{addNames([$('mNew').value]);$('mNew').value='';$('mNew').focus();};
+$('mNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('mAdd').click();}};
+$('mBulk').onclick=()=>{const t=$('mMany');if(t.hidden){t.hidden=false;t.focus();$('mBulk').textContent='Add these';}else{addNames(t.value.split(/\r?\n|,/));t.value='';t.hidden=true;$('mBulk').textContent='Paste many';}};
+$('mSave').onclick=async()=>{
+  const j=await api('/api/members',{rows:MR.filter(r=>r.name.trim())});
+  if(j.error){$('mSaved').textContent='Error: '+j.error;return;}
+  MR=(j.rows||[]).map(r=>({orig:r.orig,name:r.name}));drawMembers();$('mSaved').textContent='Saved. Live in about 10 seconds.';
+};
+
+/* ---------- text + style ---------- */
+let D={text:{},color:{},img:{}};
+const TOKEN_=()=>decodeURIComponent((info.overlayUrl||'').split('/').pop());
+const hex=(c,fb)=>{c=String(c||'').trim();let m=/^#([0-9a-f]{3})$/i.exec(c);if(m)return '#'+[...m[1]].map(x=>x+x).join('').toLowerCase();if(/^#[0-9a-f]{6}$/i.test(c))return c.toLowerCase();
+  m=/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(c);return m?'#'+[m[1],m[2],m[3]].map(n=>(+n).toString(16).padStart(2,'0')).join(''):fb;};
+const shade=(h,f)=>{const n=parseInt(h.slice(1),16);return '#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*(1-f)).toString(16).padStart(2,'0')).join('');};
+const ALERTS=[['superchat','Super Chat'],['member','New member'],['sub','New subscriber'],['kill','Kill'],['goal','Member goal reached']];
+async function loadDisplay(){try{const j=await api('/api/display');D={text:j.text||{},color:j.color||{},img:j.img||{}};}catch(e){}}
+function textDefaults(g){const t=T(g),o={};
+  for(const [ty] of ALERTS)o['tag.'+ty]=(t.types[ty]||{}).tag||'';
+  for(const ty of ['dinner','zone']){o['h1.'+ty]=((t.big||{})[ty]||{}).h1||'';o['h2.'+ty]=((t.big||{})[ty]||{}).h2||'';}
+  o['ticker.label']=(t.ticker||{}).label||'MEMBERS';o['ticker.empty']='JOIN AS A MEMBER';
+  o['kill.text']=((t.killFeed||{}).text||'YOU eliminated ').trim();o['recent.sc']='RECENT SUPER CHAT';o['recent.sub']='NEW SUBSCRIBER';return o;}
+function field(box,key,label,def,val){const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.type='text';i.maxLength=60;i.dataset.k=key;i.placeholder=def;i.value=val||'';l.append(i);box.append(l);}
+function renderText(){
+  const g=GAME,def=textDefaults(g),cur=(D.text[g]||{});
+  ['tAlerts','tBig','tMisc'].forEach(x=>$(x).innerHTML='');
+  for(const [ty,n] of ALERTS)field($('tAlerts'),'tag.'+ty,n,def['tag.'+ty],cur['tag.'+ty]);
+  for(const [ty,n] of [['dinner','Win'],['zone','Event']]){field($('tBig'),'h1.'+ty,n+' big text',def['h1.'+ty],cur['h1.'+ty]);field($('tBig'),'h2.'+ty,n+' small text',def['h2.'+ty],cur['h2.'+ty]);}
+  field($('tMisc'),'ticker.label','Members bar label',def['ticker.label'],cur['ticker.label']);
+  field($('tMisc'),'ticker.empty','When there are no members',def['ticker.empty'],cur['ticker.empty']);
+  field($('tMisc'),'kill.text','Kill feed text',def['kill.text'],cur['kill.text']);
+  field($('tMisc'),'recent.sc','Recent Super Chat label',def['recent.sc'],cur['recent.sc']);
+  field($('tMisc'),'recent.sub','Recent subscriber label',def['recent.sub'],cur['recent.sub']);
+}
+/* three colours only: primary, secondary, accent */
+function colourDefaults(g){const t=T(g),v=t.vars||{};
+  return {primary:hex(v['--tick'],'#46d36b'),secondary:hex(v['--tick2'],'#1c5a2c'),accent:hex((t.types.superchat||{}).color,'#ffb300')};}
+const CINFO={primary:['Primary','Members bar, goal and member alerts'],secondary:['Secondary','Dark backgrounds and cards'],accent:['Accent','Super Chat, subscriber and highlights']};
+function drawPrev(){
+  const g=GAME,def=colourDefaults(g),c=Object.assign({},def,D.color[g]||{}),p=$('prev');
+  p.style.setProperty('--p',c.primary);p.style.setProperty('--s',c.secondary);p.style.setProperty('--a',c.accent);p.style.setProperty('--bg1',shade(c.secondary,.62));
+}
+function renderColours(){
+  const g=GAME,def=colourDefaults(g),box=$('cBox');box.innerHTML='';
+  for(const k of ['primary','secondary','accent']){
+    const w=document.createElement('div');w.className='col';
+    w.innerHTML='<b>'+CINFO[k][0]+'</b><small>'+CINFO[k][1]+'</small><div class="pick"><input type="color"><code></code><span class="rs">reset</span></div>';
+    const i=w.querySelector('input'),code=w.querySelector('code');
+    i.value=(D.color[g]&&D.color[g][k])||def[k];code.textContent=i.value;
+    i.oninput=()=>{(D.color[g]=D.color[g]||{})[k]=i.value;code.textContent=i.value;drawPrev();};
+    w.querySelector('.rs').onclick=()=>{i.value=def[k];code.textContent=def[k];if(D.color[g])delete D.color[g][k];drawPrev();};
+    box.append(w);
+  }
+  drawPrev();renderImages();
+}
+const SLOTS=[['icon_superchat','Super Chat icon'],['icon_member','Member icon'],['icon_sub','Subscriber icon'],['icon_kill','Kill icon'],['icon_goal','Goal icon'],['cardbg','Alert card background'],['tickerbg','Members bar background']];
+function renderImages(){
+  const g=GAME,box=$('iBox');box.innerHTML='';
+  for(const [s,n] of SLOTS){
+    const v=D.img[g]&&D.img[g][s],w=document.createElement('div');w.className='img';
+    w.innerHTML='<b>'+n+'</b><div class="pv">'+(v?'':'Default')+'</div><div class="row"><button class="sec" data-a="u">Upload</button>'+(v?'<button class="sec" data-a="x">Remove</button>':'')+'</div><input type="file" accept="image/*" hidden>';
+    if(v){const im=new Image();im.src='/api/img?t='+encodeURIComponent(TOKEN_())+'&g='+g+'&s='+s+'&v='+v;w.querySelector('.pv').append(im);}
+    const f=w.querySelector('input');
+    w.querySelector('[data-a=u]').onclick=()=>f.click();
+    const x=w.querySelector('[data-a=x]');if(x)x.onclick=async()=>{const j=await api('/api/upload',{g,s,remove:true});D.img=j.img||{};renderImages();};
+    f.onchange=async()=>{if(!f.files[0])return;try{const data=await shrink(f.files[0],s);const j=await api('/api/upload',{g,s,data});if(j.error)alert(j.error);else D.img=j.img||{};}catch(e){alert(e.message||'Upload failed');}renderImages();};
+    box.append(w);
+  }
+}
+function shrink(file,slot){return new Promise((ok,bad)=>{
+  const r=new FileReader();r.onerror=()=>bad(new Error('Cannot read file'));
+  r.onload=()=>{
+    if(file.type==='image/gif'){if(r.result.length>600000)return bad(new Error('This GIF is too big (max about 400 KB).'));return ok(r.result);}
+    const im=new Image();im.onerror=()=>bad(new Error('Not a valid image'));
+    im.onload=()=>{
+      const icon=slot.startsWith('icon'),max=icon?256:1600,k=Math.min(1,max/Math.max(im.width,im.height));
+      const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      let q=.88,out=icon?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q);
+      while(out.length>650000&&!icon&&q>.4){q-=.12;out=c.toDataURL('image/jpeg',q);}
+      out.length>650000?bad(new Error('Image is still too big. Try a smaller picture.')):ok(out);
+    };im.src=r.result;};
+  r.readAsDataURL(file);});}
+async function saveDisplay(msgEl){
+  const g=GAME,def=textDefaults(g),set={};
+  document.querySelectorAll('#p-text input[data-k]').forEach(i=>{const v=i.value.trim();if(v&&v!==def[i.dataset.k])set[i.dataset.k]=v;});
+  D.text[g]=set;if(!Object.keys(set).length)delete D.text[g];
+  const cdef=colourDefaults(g);
+  for(const k of Object.keys(D.color[g]||{}))if(D.color[g][k]===cdef[k])delete D.color[g][k];
+  try{const j=await api('/api/display',{text:D.text,color:D.color});msgEl.textContent=j.error?'Error: '+j.error:'Saved. Live in about 10 seconds.';}catch(e){msgEl.textContent='Save failed';}
+}
+$('tSave').onclick=()=>saveDisplay($('tSaved'));$('cSave').onclick=()=>saveDisplay($('cSaved'));
+</script>
+</body>
+</html>
